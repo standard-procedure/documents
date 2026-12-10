@@ -20,8 +20,8 @@ module Documents
     has_attribute :configuration, :json, default: {}
     # Dependencies on peer fields in the same section - {"field_name" => ["value", ...]}
     # Stored for client applications to interpret; not enforced by the gem
-    has_attribute :visible_if, :json, default: {}
-    has_attribute :required_if, :json, default: {}
+    has_attribute :visible_if, :json, default: {}.freeze
+    has_attribute :required_if, :json, default: {}.freeze
     before_save :copy_option_values, if: -> { option_values.empty? && configuration["option_values"].present? }
     has_many_attached :files do |file|
       ImageDefaults.for file
