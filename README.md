@@ -86,6 +86,34 @@ FieldValues can be marked as `required`, `allow_comments` (so the end-user can a
 
 Finally, FieldValues can also be marked as `allow_tasks` - which means that a follow-up task system can be used alongside the form itself (for example, if performing a safety inspection, noting something that is not compliant and therefore assigning a fix to another person).  
 
+#### Field dependencies
+
+A FieldValue can depend on the value of a peer field in the same section, using `visible_if` and `required_if`.  Each is a hash of field name to the list of values that trigger the condition.  For example, a "fuel_type" field that should only be shown, and only be required, when "travel_method" is "car":
+
+```yaml
+      - name: travel_method
+        description: How did you travel?
+        field_type: Documents::SelectValue
+        required: true
+        option_values:
+          - key: car
+            value: Car
+          - key: bike
+            value: Bike
+          - key: train
+            value: Train
+      - name: fuel_type
+        description: Fuel type
+        field_type: Documents::TextValue
+        required: false
+        visible_if:
+          travel_method: [car]
+        required_if:
+          travel_method: [car]
+```
+
+These are stored on the FieldValue (`field_value.visible_if` and `field_value.required_if`) but are not enforced by this gem - it is up to the client application to hide, show or require fields as appropriate when presenting and validating the form.  
+
 ## Installation
 Add this line to your application's Gemfile:
 

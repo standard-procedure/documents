@@ -104,6 +104,30 @@ module Documents
       expect(@order_form.invalid_field_values).to include @field_value
     end
 
+    it "stores field dependencies (visible_if and required_if) from the configuration" do
+      @configuration = {
+        title: "Travel",
+        elements: [{
+          element: "form",
+          section_type: "static",
+          display_type: "form",
+          fields: [
+            {name: "travel_method", description: "How did you travel?", field_type: "Documents::SelectValue", required: true, option_values: [{key: "car", value: "Car"}, {key: "bike", value: "Bike"}, {key: "train", value: "Train"}]},
+            {name: "fuel_type", description: "Fuel type", field_type: "Documents::TextValue", required: false, visible_if: {travel_method: ["car"]}, required_if: {travel_method: ["car"]}}
+          ]
+        }]
+      }
+      @order_form = OrderForm.create!
+
+      @order_form.load_elements_from(@configuration)
+
+      @travel_method, @fuel_type = @order_form.field_values
+      expect(@travel_method.visible_if).to eq({})
+      expect(@travel_method.required_if).to eq({})
+      expect(@fuel_type.reload.visible_if).to eq({"travel_method" => ["car"]})
+      expect(@fuel_type.required_if).to eq({"travel_method" => ["car"]})
+    end
+
     it "can eager load the elements, including forms and their values" do
       @configuration = YAML.load_file(Rails.root.join("spec", "fixtures", "files", "order_form.yml"))
       @order_form = OrderForm.create!

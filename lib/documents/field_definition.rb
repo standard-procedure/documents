@@ -25,6 +25,8 @@ module Documents
     optional(:option_values).array(OptionsValue)
     optional(:data_class).filled(:string)
     optional(:configuration).maybe(:hash)
+    optional(:visible_if).maybe(:hash)
+    optional(:required_if).maybe(:hash)
   end
 
   class FieldDefinition < Dry::Validation::Contract

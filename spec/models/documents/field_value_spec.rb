@@ -2,6 +2,13 @@ require "rails_helper"
 
 module Documents
   RSpec.describe FieldValue, type: :model do
+    it "exposes immutable empty defaults for both dependency maps", :aggregate_failures do
+      field = TextValue.new
+
+      expect(field.visible_if).to be_empty.and be_frozen
+      expect(field.required_if).to be_empty.and be_frozen
+    end
+
     describe "path" do
       it "generates correct path based on section path and field name" do
         @container = OrderForm.create!
